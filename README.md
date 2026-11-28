@@ -444,31 +444,45 @@ These limitations must be addressed before production financial use.
 
 ## Roadmap
 
-The roadmap is milestone-based, not a launch-date promise. Priorities may change as user research, legal review, security work, and pilot readiness uncover requirements.
+This is a status-based roadmap, not a launch-date promise. A checked item means its implementation exists in this repository; it does **not** mean an external service is configured, a workflow has passed end-to-end testing, or the feature is ready for real funds.
 
-### 1. Complete and validate the funding journey
-- [x] Deploy the Anchor program to Solana Devnet.
-- [x] Enable proposal submission, approved-pool creation, and Devnet USDC contributions in the app.
-- [ ] Add and test the remaining user workflows: authority review, activation, disbursement, settlement, investor claims, entrepreneur profit claims, cancellation, and refunds.
-- [ ] Test role boundaries, authorization, state transitions, and token-account edge cases end to end.
+### Completed: prototype foundations
 
-### 2. Make the platform operationally useful
-- [ ] Deliver reliable investor and entrepreneur workspaces with clear pool terms, activity history, and transaction status.
-- [ ] Build trusted server-side services for proposal review, transaction indexing, notifications, document scanning, and audit trails.
-- [ ] Add a responsible business evidence and due-diligence workflow; distinguish submitted information from independently verified information.
-- [ ] Validate discovery and reporting with prospective entrepreneurs and investors in the initial Ghana/Africa market.
+- [x] Deploy and configure the Anchor program for Solana Devnet and the configured six-decimal USDC mint.
+- [x] Implement the protocol instructions for proposals, pool funding, activation, disbursement, settlement approval, distribution claims, cancellation, and refunds.
+- [x] Add Phantom/Solflare connection, Supabase Solana wallet sign-in, profile and role onboarding, and the business-readiness checklist.
+- [x] Connect the app to Devnet for proposal and pool reads, proposal submission, approved-pool creation, and USDC contributions.
+- [x] Add Supabase migration foundations for profiles, business and proposal records, private document storage, reports, notifications, and transaction-event records.
 
-### 3. Establish trust and production readiness
+**Setup still required:** Supabase providers, redirect URLs, and migrations must be configured for a local or hosted app. The migration schemas do not provide the trusted server-side workers described below.
+
+### Next: finish and verify the user journey
+
+- [ ] Add the missing app workflows: authority proposal review, pool activation, capital disbursement, settlement submission and approval, investor claims, entrepreneur profit claims, cancellations, and refunds.
+- [ ] Test the complete lifecycle and failure cases, including authorization, pool state transitions, token accounts, rounding, and concurrent or repeated claims.
+- [ ] Connect each on-chain pool to its private business record using a documented, deterministic identifier; do not present entrepreneur-submitted details as independently verified.
+- [ ] Make investor and entrepreneur workspaces show accurate pool terms, action availability, transaction status, and history; show clear empty or unsupported states where data is not yet available.
+
+### Then: provide the trusted operational services
+
+- [ ] Build a server-side transaction indexer that confirms and decodes program activity, handles retries safely, and populates the transaction-event records.
+- [ ] Build authorized reviewer tools and server-side workflows for proposal decisions, notification delivery, and auditable administrative actions.
+- [ ] Add document malware scanning and a controlled human-review process before treating submitted evidence as verified.
+- [ ] Establish due-diligence procedures and present reputation or verification signals only after their sources and review standards are defined.
+- [ ] Validate product discovery, disclosures, and reporting with prospective entrepreneurs and investors in the initial Ghana/Africa market.
+
+### Before any production or real-funds pilot: establish trust and readiness
+
 - [ ] Commission an independent smart-contract security audit and resolve findings.
-- [ ] Move sensitive platform decisions from single-authority control toward reviewed, multi-signature governance.
-- [ ] Complete legal, regulatory, privacy, operational, and Sharia review with qualified professionals in target markets.
-- [ ] Define dispute handling, incident response, monitoring, recovery, and user-protection processes.
-- [ ] Complete production readiness gates before considering real funds.
+- [ ] Replace or constrain single-authority operations with reviewed, multi-signature governance.
+- [ ] Complete jurisdiction-specific legal, regulatory, privacy, operational, and qualified Sharia reviews.
+- [ ] Define dispute handling, incident response, monitoring, recovery, and user-protection procedures; address protocol gaps such as emergency controls and funding expiry.
+- [ ] Complete and document security, operational, legal, and support readiness gates.
+- [ ] Run a limited, supervised pilot only after those gates are met; measure results and adjust onboarding and disclosures before considering expansion.
 
-### 4. Pilot and grow responsibly
-- [ ] Run a limited, supervised pilot only after the security, governance, and legal gates are met.
-- [ ] Measure outcomes and improve onboarding, disclosures, and support with pilot participants.
-- [ ] Explore ecosystem integrations and expansion based on validated demand and jurisdiction-specific approvals.
+### Later: grow based on evidence
+
+- [ ] Explore ecosystem integrations and additional markets only where validated demand, operational capacity, and local approvals support them.
 
 **No real-funds launch is planned until the security, legal, governance, and operational prerequisites are satisfied.**
 
