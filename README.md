@@ -1,16 +1,21 @@
 # MoonCreditFi
 
-### Trust-Based Business Funding on Solana
+### Trust before capital. Opportunity beyond traditional credit.
 
-**Capital should follow credible opportunities, not just access to traditional financing.**
+**MoonCreditFi is building a transparent, partnership-based funding platform for entrepreneurs and investors, starting with Ghana and Africa.**
 
-MoonCreditFi is a Solana-based decentralized business funding application built around the principles of **Mudarabah** — a profit-sharing partnership between capital providers and entrepreneurs.
+The project applies the principles of **Mudarabah**—investors provide capital, entrepreneurs manage a business, and profits are shared according to agreed terms—to a funding workflow designed for Solana. Instead of treating funding as an opaque transfer, the protocol is designed to record proposals, pool contributions, capital movement, settlement approvals, and distribution claims on-chain.
 
-It connects entrepreneurs seeking business capital with investors willing to fund promising opportunities under predefined profit-sharing arrangements.
+> **Project status: working Devnet prototype.** The app supports wallet sign-in and core proposal, pool, and contribution workflows. It is not a live investment marketplace, has no reputation scoring or independent business verification, and has not been audited. Use Devnet tokens only; never send real funds.
 
-Rather than treating funding as a simple transfer of money, MoonCreditFi creates an on-chain framework for proposals, funding pools, capital contributions, disbursement, settlement, and investor distributions.
+**Built with:** Solana · Anchor · Rust · React · TypeScript · TanStack Start · Supabase
 
-**Built on Solana · Anchor Framework · React · TanStack Start · Supabase**
+| Explore | Link |
+|---|---|
+| Watch the project demo | [MoonCreditFi on YouTube](https://youtu.be/iS4JSzSUf7g) |
+| Try the application | Run it locally using [Getting Started](#getting-started) |
+| Inspect the deployed Devnet program | [MoonCreditFi on Solana Explorer](https://explorer.solana.com/address/6LVAYFDRrTHSiHZqMWr4tybZNRi755HsoHgeku985pYx?cluster=devnet) |
+| Understand what is built and what comes next | [Development status](#current-development-status) · [Roadmap](#roadmap) |
 
 ## Watch MoonCreditFi
 
@@ -51,9 +56,9 @@ These screenshots show the MoonCreditFi application connected to Solana Devnet. 
 <tr>
 <td align="center">
 <a href="frontend/src/assets/Screenshot%202026-11-25%20175942.png">
-<img src="frontend/src/assets/Screenshot%202026-11-25%20175942.png" alt="MoonCreditFi admin dashboard showing pending proposals and settlement approvals" width="100%">
+<img src="frontend/src/assets/Screenshot%202026-11-25%20175942.png" alt="MoonCreditFi administration workspace preview; authority review and settlement workflows are not yet connected" width="100%">
 </a>
-<p><strong>Administration</strong><br>Platform administrators review proposals and settlements.</p>
+<p><strong>Administration workspace preview</strong><br>Illustrative interface; proposal-review and settlement workflows are not yet available in the app.</p>
 </td>
 </tr>
 </table>
@@ -76,25 +81,27 @@ The problem is not simply a shortage of capital. It is the lack of accessible, t
 
 ## Our Solution
 
-MoonCreditFi provides an on-chain framework for Mudarabah-style business funding.
+MoonCreditFi is developing the building blocks for Mudarabah-style business funding: an entrepreneur submits a proposal, a platform authority reviews it, an approved proposal can become a pool, and investors can contribute Devnet USDC. The Anchor program provides further instructions for disbursement, settlement approval, distribution claims, and refunds.
 
-Entrepreneurs submit funding proposals specifying their business objectives, funding targets, and proposed profit-sharing arrangements.
+The current app is a prototype of that journey—not yet a complete production service. Proposal review and some later lifecycle operations still need production-grade operational controls and connected user workflows. Business outcomes and settlement reports are not independently verified.
 
-After platform-authority approval, an entrepreneur can create a funding pool. Investors contribute USDC, and the smart contract records contributions and manages the pool's funding lifecycle.
+### Why this approach
 
-When the business reaches settlement, the approved returns are distributed according to the agreed profit-sharing structure and the protocol's contract rules.
+- **Partnership instead of fixed-debt framing:** the model is based on sharing agreed business profits, not promising a fixed return.
+- **Inspectable financial actions:** pool state and supported token transactions are recorded by a Solana program and can be inspected on Devnet.
+- **A path from prototype to trust:** the roadmap prioritizes completing the lifecycle, independent security review, governance, and credible business due diligence before any real-funds launch.
+- **Designed for a real regional need:** the initial product focus is entrepreneurs and investors in Ghana and across Africa; geography does not imply regulatory approval or availability.
 
 ### How MoonCreditFi works
 
-1. **Propose:** An entrepreneur submits a business funding proposal.
-2. **Review:** The platform authority reviews and approves or rejects the proposal.
-3. **Create a pool:** An approved entrepreneur creates a funding pool.
-4. **Contribute:** Investors contribute USDC to the pool.
-5. **Activate and disburse:** Once the funding target is reached, the entrepreneur activates the pool and authorized capital is disbursed.
-6. **Settle:** The entrepreneur submits the returned capital and settlement information for platform-authority approval.
-7. **Distribute:** Investors claim their calculated distributions, and the entrepreneur claims their eligible profit share.
+1. **Apply:** An entrepreneur creates a profile and submits a proposal with a funding goal and proposed profit share.
+2. **Review:** The platform authority reviews the proposal. This decision is not automatic and is not the same as independent business verification.
+3. **Create a pool:** The entrepreneur creates a pool after the proposal is approved.
+4. **Contribute:** Investors review the terms and may contribute Devnet USDC to an open pool.
+5. **Activate and disburse:** At the funding goal, the entrepreneur activates the pool; the protocol requires both entrepreneur and platform-authority authorization for disbursement.
+6. **Settle and claim:** The entrepreneur submits returned funds and settlement information, the authority approves it, and participants claim under the contract's rules.
 
-The smart contract records the relevant operations on Solana, making transaction activity independently inspectable.
+The deployed program includes instructions for the full lifecycle, but the frontend does not yet expose every step. See [Current Development Status](#current-development-status).
 
 ## Why Mudarabah?
 
@@ -265,27 +272,18 @@ flowchart TD
 
 ## Current Development Status
 
-<badge color="success">Devnet prototype</badge>
+MoonCreditFi has a deployed Solana Devnet program and a React/TanStack application. The following distinction matters: an instruction in the program does not necessarily mean a complete, tested user workflow exists in the app.
 
-MoonCreditFi has an Anchor-based Solana program and a React/TanStack frontend configured for Devnet.
+| Area | Available now | Boundary |
+|---|---|---|
+| Wallet and accounts | Phantom/Solflare connection, Supabase Solana wallet sign-in, profile and role onboarding | Supabase Web3 sign-in and redirect URLs must be enabled in the project settings. App roles are not on-chain permissions. |
+| Readiness | Authenticated business-readiness checklist | Optional AI assistance requires server-side configuration; generated guidance is not verification or financial advice. |
+| Funding pools | Live Devnet config, proposal, and pool reads; proposal submission; approved-pool creation; USDC contributions | The public opportunities page may show an empty state. Transactions require explicit wallet approval. |
+| Application data | Supabase schema foundations for business profiles, proposals, private document metadata/storage, reports, notifications, and transaction events | Apply the migrations in `frontend/supabase/migrations/`. A schema is not a trusted reviewer, malware scanner, notification service, or transaction indexer. |
+| Protocol lifecycle | Anchor instructions cover authority decisions, activation, disbursement, settlement, claims, cancellation, and refunds | The frontend does not yet expose all of these flows; end-to-end lifecycle testing remains outstanding. |
+| Trust and reputation | Risk disclosures and a foundation for future review | No live CredLayer/reputation scoring, independent business verification, audit, or Sharia certification. |
 
-| Capability | Current status |
-|---|---|
-| Solana wallet sign-in | Implemented |
-| Supabase authentication | Configured |
-| Proposal submission | Implemented |
-| Authority-based proposal approval | Smart contract instruction |
-| Funding pool creation | Implemented |
-| USDC contributions | Implemented |
-| Associated token account creation | Supported during contribution |
-| On-chain pool and proposal reads | Implemented |
-| Capital disbursement | Contract instruction |
-| Settlement approval | Contract instruction |
-| Investor distributions | Contract instruction |
-| Entrepreneur profit claims | Contract instruction |
-| Cancellation and refunds | Contract instructions |
-
-**Important distinction:** Not every contract instruction currently has a corresponding frontend workflow. The current user-facing pool workspace exposes proposal submission, approved-pool creation, and contributions. Further workflow integration and end-to-end testing remain necessary.
+This is an early prototype for evaluation and development—not an open investment marketplace. Refer to the [roadmap](#roadmap) for the next work.
 
 ---
 
@@ -341,6 +339,7 @@ mooncreditfi/
 ### Prerequisites
 
 - Node.js and npm
+- Yarn (used by the Anchor test script)
 - Rust and Cargo
 - Solana CLI
 - Anchor CLI 0.30.1
@@ -360,6 +359,8 @@ Create `frontend/.env.local`:
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-public-publishable-key
 ```
+
+In the Supabase Dashboard, enable **Authentication → Sign In / Providers → Web3 Wallet → Solana** and add your local app URL to the allowed redirect URLs. Apply the required SQL migrations from `frontend/supabase/migrations/` to the same Supabase project before using the profile, readiness, or workspace data features. Keep service-role keys and AI provider keys on the server; never expose them through `VITE_` variables.
 
 Start the application:
 
@@ -388,6 +389,7 @@ npm run build
 From the repository root:
 
 ```bash
+npm install
 anchor build
 ```
 
@@ -431,8 +433,9 @@ Current limitations include:
 - No independent Sharia certification.
 - Single platform-authority governance.
 - Potential rounding dust from integer-based token calculations.
-- No time-based funding expiry or emergency pause.
+- No on-chain emergency pause or funding expiry.
 - No Token-2022 support.
+- No production transaction indexer or complete authority/reviewer workflow.
 - Not every smart contract instruction has a frontend workflow.
 
 These limitations must be addressed before production financial use.
@@ -441,34 +444,33 @@ These limitations must be addressed before production financial use.
 
 ## Roadmap
 
-### Phase 1 — Core protocol
-- [x] Anchor program implementation
-- [x] Devnet program configuration
-- [x] Wallet authentication integration
-- [x] Proposal submission
-- [x] Pool creation and contributions
-- [ ] Complete end-to-end funding lifecycle testing
+The roadmap is milestone-based, not a launch-date promise. Priorities may change as user research, legal review, security work, and pilot readiness uncover requirements.
 
-### Phase 2 — Platform expansion
-- [ ] Complete investor and entrepreneur dashboards
-- [ ] Integrate settlement and distribution workflows
-- [ ] Add business documentation and evidence management
-- [ ] Add notifications and transaction history
-- [ ] Improve pool discovery and investment analytics
+### 1. Complete and validate the funding journey
+- [x] Deploy the Anchor program to Solana Devnet.
+- [x] Enable proposal submission, approved-pool creation, and Devnet USDC contributions in the app.
+- [ ] Add and test the remaining user workflows: authority review, activation, disbursement, settlement, investor claims, entrepreneur profit claims, cancellation, and refunds.
+- [ ] Test role boundaries, authorization, state transitions, and token-account edge cases end to end.
 
-### Phase 3 — Trust and governance
-- [ ] Independent smart contract security audit
-- [ ] Multi-signature platform governance
-- [ ] Business verification and due diligence
-- [ ] Dispute-resolution framework
-- [ ] Independent Sharia review
-- [ ] Production security and operational review
+### 2. Make the platform operationally useful
+- [ ] Deliver reliable investor and entrepreneur workspaces with clear pool terms, activity history, and transaction status.
+- [ ] Build trusted server-side services for proposal review, transaction indexing, notifications, document scanning, and audit trails.
+- [ ] Add a responsible business evidence and due-diligence workflow; distinguish submitted information from independently verified information.
+- [ ] Validate discovery and reporting with prospective entrepreneurs and investors in the initial Ghana/Africa market.
 
-### Phase 4 — Ecosystem growth
-- [ ] Entrepreneur onboarding
-- [ ] Investor partnerships
-- [ ] Pilot funding programs
-- [ ] Broader Solana ecosystem integrations
+### 3. Establish trust and production readiness
+- [ ] Commission an independent smart-contract security audit and resolve findings.
+- [ ] Move sensitive platform decisions from single-authority control toward reviewed, multi-signature governance.
+- [ ] Complete legal, regulatory, privacy, operational, and Sharia review with qualified professionals in target markets.
+- [ ] Define dispute handling, incident response, monitoring, recovery, and user-protection processes.
+- [ ] Complete production readiness gates before considering real funds.
+
+### 4. Pilot and grow responsibly
+- [ ] Run a limited, supervised pilot only after the security, governance, and legal gates are met.
+- [ ] Measure outcomes and improve onboarding, disclosures, and support with pilot participants.
+- [ ] Explore ecosystem integrations and expansion based on validated demand and jurisdiction-specific approvals.
+
+**No real-funds launch is planned until the security, legal, governance, and operational prerequisites are satisfied.**
 
 ---
 
