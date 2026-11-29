@@ -7,6 +7,7 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState } from "@solana/wallet-adapter-base";
 import {
   Check,
+  CircleDollarSign,
   Copy,
   ExternalLink,
   Loader2,
@@ -330,6 +331,10 @@ export function WalletConnectButtonClient({
                 </div>
               </section>
               <section className="wallet-balances" aria-label="Wallet balances">
+                <div className="wallet-balances-heading">
+                  <h3>Balances</h3>
+                  <span>Confirmed on Devnet</span>
+                </div>
                 <article className="wallet-balance-card">
                   <span className="wallet-balance-label">
                     <SiSolana aria-hidden="true" /> SOL balance
@@ -344,7 +349,9 @@ export function WalletConnectButtonClient({
                   <small>Native SOL · confirmed balance</small>
                 </article>
                 <article className="wallet-balance-card">
-                  <span className="wallet-balance-label">USDC balance</span>
+                  <span className="wallet-balance-label">
+                    <CircleDollarSign aria-hidden="true" /> USDC balance
+                  </span>
                   <strong>
                     {usdcBalance !== null
                       ? `${Number(usdcBalance).toLocaleString(undefined, { maximumFractionDigits: 6 })} USDC`
@@ -428,8 +435,12 @@ export function WalletConnectButtonClient({
             </div>
           )}
           <p className="wallet-notice">
-            Never share a recovery phrase or private key. Signing in verifies wallet control; it
-            does not authorize a blockchain transaction.
+            <ShieldCheck aria-hidden="true" />
+            <span>
+              <strong>Security note</strong>
+              Never share a recovery phrase or private key. Signing in verifies wallet control; it
+              does not authorize a blockchain transaction.
+            </span>
           </p>
         </DialogContent>
       </Dialog>

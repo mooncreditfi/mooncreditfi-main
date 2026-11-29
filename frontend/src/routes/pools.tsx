@@ -4,8 +4,8 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const Route = createFileRoute("/pools")({
   head: () =>
     pageMetadata(
-      "Mudarabah Pools",
-      "Create admin-reviewed funding proposals, manage approved pools, and contribute USDC on Solana Devnet.",
+      "Pool Activity and Operations",
+      "Monitor Mudarabah funding, review investor positions, and manage entrepreneur proposals on Solana Devnet.",
     ),
   component: PoolsContent,
 });

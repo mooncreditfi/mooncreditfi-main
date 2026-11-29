@@ -1,24 +1,21 @@
 import { BN } from "@coral-xyz/anchor";
-import {
-  createAssociatedTokenAccountInstruction,
-  getAssociatedTokenAddressSync,
-  TOKEN_PROGRAM_ID,
-} from "@solana/spl-token";
-import { useAnchorWallet, useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { useAnchorWallet, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, SystemProgram, SYSVAR_RENT_PUBKEY, Transaction } from "@solana/web3.js";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
+  ArrowUpRight,
   CheckCircle2,
   CircleAlert,
   Clock3,
   ExternalLink,
   Handshake,
   RefreshCw,
-  Search,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,12 +29,11 @@ import {
   moonCreditProgramId,
   moonCreditUsdcMint,
   POOL_SEED,
-  POSITION_SEED,
   PROPOSAL_SEED,
   REJECTION_SEED,
   VAULT_SEED,
 } from "@/lib/mooncredit-program";
-import { parseUsdcAmount, validateContributionAmount } from "@/lib/pool-utils";
+import { parseUsdcAmount } from "@/lib/pool-utils";
 import { calculateInvestorPayout } from "@/lib/payouts";
 import { SOLANA_NETWORK } from "@/lib/platform-capabilities";
 import {
@@ -47,7 +43,6 @@ import {
   usePositions,
   useProgram,
   useProposals,
-  usePublicProposals,
   useProposalRejections,
 } from "@/lib/use-mooncredit";
 import { txToast } from "@/lib/tx-toast";
@@ -99,7 +94,6 @@ function expectedInvestorPayout(pool: LivePool, position: LivePosition): BN | nu
 }
 
 export function PoolsContentClient() {
-  const { connection } = useConnection();
   const { publicKey } = useWallet();
   const anchorWallet = useAnchorWallet();
   const program = useProgram();
@@ -107,20 +101,11 @@ export function PoolsContentClient() {
   const poolsQuery = usePools();
   const positionsQuery = usePositions(publicKey);
   const proposalsQuery = useProposals();
-  const publicProposalsQuery = usePublicProposals();
   const rejectionsQuery = useProposalRejections();
   const configQuery = useConfig();
   const pools = useMemo(() => poolsQuery.data ?? [], [poolsQuery.data]);
   const positions = useMemo(() => positionsQuery.data ?? [], [positionsQuery.data]);
   const proposals = proposalsQuery.data ?? [];
-  const publicProposals = useMemo(
-    () => publicProposalsQuery.data ?? [],
-    [publicProposalsQuery.data],
-  );
-  const publicProposalByKey = useMemo(
-    () => new Map(publicProposals.map((proposal) => [proposal.publicKey.toBase58(), proposal])),
-    [publicProposals],
-  );
   const rejectedProposalKeys = useMemo(
     () => new Set((rejectionsQuery.data ?? []).map(({ account }) => account.proposal.toBase58())),
     [rejectionsQuery.data],
@@ -129,7 +114,6 @@ export function PoolsContentClient() {
     poolsQuery.error ??
     positionsQuery.error ??
     proposalsQuery.error ??
-    publicProposalsQuery.error ??
     rejectionsQuery.error ??
     configQuery.error;
   const error = loadError ? errorMessage(loadError) : "";
@@ -137,7 +121,6 @@ export function PoolsContentClient() {
     poolsQuery.isFetching ||
     positionsQuery.isFetching ||
     proposalsQuery.isFetching ||
-    publicProposalsQuery.isFetching ||
     rejectionsQuery.isFetching ||
     configQuery.isFetching;
   const [busy, setBusy] = useState(false);
@@ -147,15 +130,11 @@ export function PoolsContentClient() {
   const [fundingGoal, setFundingGoal] = useState("");
   const [entrepreneurProfitBps, setEntrepreneurProfitBps] = useState("2000");
   const [termDays, setTermDays] = useState("90");
-  const [contributionAmounts, setContributionAmounts] = useState<Record<string, string>>({});
-  const [poolSearch, setPoolSearch] = useState("");
-  const [poolStatusFilter, setPoolStatusFilter] = useState("all");
 
   async function refresh() {
     await Promise.all([
       poolsQuery.refetch(),
       proposalsQuery.refetch(),
-      publicProposalsQuery.refetch(),
       rejectionsQuery.refetch(),
       configQuery.refetch(),
     ]);
@@ -322,93 +301,10 @@ export function PoolsContentClient() {
     }
   }
 
-  async function contribute(pool: LivePool) {
-    if (!publicKey || !anchorWallet) {
-      toast.error("Connect a Solana wallet to contribute.");
-      return;
-    }
-    const input = contributionAmounts[pool.publicKey.toBase58()] ?? "";
-    let amount: BN;
-    try {
-      amount = parseUsdcAmount(input);
-    } catch (amountError) {
-      toast.error(errorMessage(amountError));
-      return;
-    }
-    const remaining = pool.account.fundingGoal.sub(pool.account.totalContributed);
-    const contributionError = validateContributionAmount(
-      amount,
-      remaining,
-      statusName(pool.account.status).toLowerCase() === "open",
-    );
-    if (contributionError) {
-      toast.error(contributionError);
-      return;
-    }
-
-    setBusy(true);
-    try {
-      const investorTokenAccount = getAssociatedTokenAddressSync(moonCreditUsdcMint, publicKey);
-      const position = PublicKey.findProgramAddressSync(
-        [POSITION_SEED, pool.publicKey.toBuffer(), publicKey.toBuffer()],
-        moonCreditProgramId,
-      )[0];
-      const transaction = new Transaction();
-      const tokenAccountInfo = await connection.getAccountInfo(investorTokenAccount, "confirmed");
-      if (!tokenAccountInfo) {
-        transaction.add(
-          createAssociatedTokenAccountInstruction(
-            publicKey,
-            investorTokenAccount,
-            publicKey,
-            moonCreditUsdcMint,
-          ),
-        );
-      }
-      const instruction = await program.methods
-        .contribute(amount)
-        .accounts({
-          pool: pool.publicKey,
-          position,
-          investorTokenAccount,
-          vault: pool.account.vault,
-          usdcMint: moonCreditUsdcMint,
-          investor: publicKey,
-          tokenProgram: TOKEN_PROGRAM_ID,
-          systemProgram: SystemProgram.programId,
-        })
-        .instruction();
-      transaction.add(instruction);
-      const signature = await program.provider.sendAndConfirm?.(transaction);
-      if (!signature) throw new Error("The Anchor provider cannot submit this transaction.");
-      setRecentSignature(signature);
-      txToast(signature, `USDC contribution confirmed: ${shortKey(pool.publicKey)}.`);
-      setContributionAmounts((current) => ({ ...current, [pool.publicKey.toBase58()]: "" }));
-      await queryClient.invalidateQueries({ queryKey: moonCreditQueryKeys.all });
-    } catch (contributeError) {
-      toast.error(errorMessage(contributeError));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const poolByProposal = useMemo(
     () => new Set(pools.map((pool) => pool.account.proposal.toBase58())),
     [pools],
   );
-  const visiblePools = useMemo(() => {
-    const query = poolSearch.trim().toLowerCase();
-    return pools.filter(({ publicKey, account }) => {
-      const status = statusName(account.status).toLowerCase();
-      const matchesStatus =
-        poolStatusFilter === "all" ||
-        (poolStatusFilter === "open" ? status === "open" : status !== "open");
-      const matchesSearch =
-        !query ||
-        `${publicKey.toBase58()} ${account.proposal.toBase58()}`.toLowerCase().includes(query);
-      return matchesStatus && matchesSearch;
-    });
-  }, [poolSearch, poolStatusFilter, pools]);
   const ownProposals = proposals;
   const readiness = getMoonCreditProgramReadiness();
   const profitShareBps = Number(entrepreneurProfitBps);
@@ -428,9 +324,14 @@ export function PoolsContentClient() {
     <Workspace>
       <WorkspaceTitle
         eyebrow="PROFIT SHARING"
-        title="Mudarabah pools"
-        description="Live proposals and funding totals read from the MoonCreditFi program on Solana Devnet."
+        title="Pool activity and operations"
+        description="Monitor on-chain funding, review your investor positions, and manage entrepreneur proposals."
       >
+        <Button asChild type="button" variant="quiet">
+          <Link to="/opportunities">
+            Browse opportunities <ArrowUpRight aria-hidden="true" />
+          </Link>
+        </Button>
         <Button
           type="button"
           variant="quiet"
@@ -517,158 +418,12 @@ export function PoolsContentClient() {
           </div>
           <h2>No live pools yet</h2>
           <p>
-            Approved proposals become open pools here. Contributions require wallet approval for
-            each transaction.
+            Approved proposals create funding pools. Investors discover and contribute on
+            Opportunities; this workspace tracks overall totals, positions, and entrepreneur
+            proposals.
           </p>
         </div>
       )}
-      {!error && pools.length > 0 && (
-        <div
-          className="opportunity-filters pool-filter-bar"
-          role="search"
-          aria-label="Filter live pools"
-        >
-          <label className="opportunity-search">
-            <Search aria-hidden="true" />
-            <span className="sr-only">Search pool or proposal address</span>
-            <Input
-              value={poolSearch}
-              onChange={(event) => setPoolSearch(event.target.value)}
-              placeholder="Search pool or proposal address"
-            />
-          </label>
-          <label className="opportunity-status">
-            <span className="sr-only">Pool status</span>
-            <select
-              value={poolStatusFilter}
-              onChange={(event) => setPoolStatusFilter(event.target.value)}
-            >
-              <option value="all">All statuses</option>
-              <option value="open">Open for funding</option>
-              <option value="closed">Not open</option>
-            </select>
-          </label>
-        </div>
-      )}
-      {!error && pools.length > 0 && visiblePools.length === 0 && (
-        <div className="workspace-empty">
-          <h2>No matching pools</h2>
-          <p>Try another address or status filter.</p>
-          <Button
-            type="button"
-            variant="quiet"
-            onClick={() => {
-              setPoolSearch("");
-              setPoolStatusFilter("all");
-            }}
-          >
-            Clear filters
-          </Button>
-        </div>
-      )}
-      {!error && visiblePools.length > 0 && (
-        <section className="pool-grid" aria-label="Live pools">
-          {visiblePools.map((pool) => {
-            const target = pool.account.fundingGoal;
-            const raised = pool.account.totalContributed;
-            const remaining = target.sub(raised);
-            const status = statusName(pool.account.status);
-            const open = status.toLowerCase() === "open" && remaining.gt(new BN(0));
-            const progress = target.isZero()
-              ? 0
-              : Math.min(100, raised.mul(new BN(10_000)).div(target).toNumber() / 100);
-            const proposal = publicProposalByKey.get(pool.account.proposal.toBase58());
-            const profitShare = proposal
-              ? formatProfitShare(proposal.account.entrepreneurProfitBps)
-              : "Unavailable";
-            const poolKey = pool.publicKey.toBase58();
-            return (
-              <article className="pool-card" key={poolKey}>
-                <div className="opportunity-card-top">
-                  <span className="eyebrow">LIVE ON-CHAIN POOL</span>
-                  <span className={`opportunity-status-badge ${open ? "is-open" : ""}`}>
-                    {status}
-                  </span>
-                </div>
-                <h2>Pool {shortKey(pool.publicKey)}</h2>
-                <p>
-                  Proposal {shortKey(pool.account.proposal)} · Entrepreneur{" "}
-                  {shortKey(pool.account.entrepreneur)}
-                </p>
-                <p>Entrepreneur profit share: {profitShare}</p>
-                <div className="workspace-metrics">
-                  <article>
-                    <span>Funding target</span>
-                    <strong>{formatUsdc(target)}</strong>
-                    <small>USDC</small>
-                  </article>
-                  <article>
-                    <span>Raised</span>
-                    <strong>{formatUsdc(raised)}</strong>
-                    <small>USDC</small>
-                  </article>
-                  <article>
-                    <span>Remaining</span>
-                    <strong>{formatUsdc(remaining)}</strong>
-                    <small>USDC</small>
-                  </article>
-                  <article>
-                    <span>Contributors</span>
-                    <strong>{pool.account.investorCount}</strong>
-                    <small>on-chain</small>
-                  </article>
-                </div>
-                <div className="opportunity-progress-label">
-                  <span>Funding progress</span>
-                  <span>{progress.toFixed(1)}%</span>
-                </div>
-                <div
-                  className="opportunity-progress"
-                  role="progressbar"
-                  aria-label={`Funding progress for pool ${shortKey(pool.publicKey)}`}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(progress)}
-                >
-                  <span style={{ width: `${progress}%` }} />
-                </div>
-                <label className="block space-y-2">
-                  <span>Contribution amount (USDC)</span>
-                  <Input
-                    type="number"
-                    min="0.000001"
-                    step="0.000001"
-                    max={formatUsdc(remaining)}
-                    value={contributionAmounts[poolKey] ?? ""}
-                    onChange={(event) =>
-                      setContributionAmounts((current) => ({
-                        ...current,
-                        [poolKey]: event.target.value,
-                      }))
-                    }
-                    disabled={!open || busy}
-                  />
-                </label>
-                {publicKey && anchorWallet ? (
-                  <Button
-                    type="button"
-                    variant="gold"
-                    disabled={!open || busy}
-                    onClick={() => void contribute(pool)}
-                  >
-                    {busy && open ? "Contributing…" : "Contribute USDC"}
-                  </Button>
-                ) : (
-                  <p className="wallet-action-hint">
-                    Connect and sign in from the page header to contribute.
-                  </p>
-                )}
-              </article>
-            );
-          })}
-        </section>
-      )}
-
       <section className="positions-section" aria-labelledby="positions-title">
         <div className="positions-heading">
           <div>
@@ -913,17 +668,17 @@ export function PoolsContentClient() {
                         </div>
                         <div className="proposal-record-metrics">
                           <div>
-                            <span>Funding target</span>
+                            <span>Target</span>
                             <strong>{formatUsdc(proposal.account.fundingGoal)} USDC</strong>
                           </div>
                           <div>
-                            <span>Profit share</span>
+                            <span>Entrepreneur share</span>
                             <strong>
                               {formatProfitShare(proposal.account.entrepreneurProfitBps)}
                             </strong>
                           </div>
                           <div>
-                            <span>Business term</span>
+                            <span>Term</span>
                             <strong>
                               {proposal.account.termSeconds === null
                                 ? "Legacy record"
@@ -936,8 +691,9 @@ export function PoolsContentClient() {
                           href={`https://explorer.solana.com/address/${key}?cluster=devnet`}
                           target="_blank"
                           rel="noreferrer"
+                          aria-label={`View proposal ${shortKey(proposal.publicKey)} on Solana Explorer`}
                         >
-                          View proposal on Solana Explorer <ExternalLink aria-hidden="true" />
+                          View on Explorer <ExternalLink aria-hidden="true" />
                         </a>
                         {rejected && (
                           <p className="proposal-rejection-note">
@@ -947,14 +703,14 @@ export function PoolsContentClient() {
                         )}
                         {approved && !hasPool && (
                           <div className="proposal-next-step">
-                            <p>Approved. Create your pool to make it available to contributors.</p>
+                            <p>Approved. Create a pool to open funding.</p>
                             <Button
                               type="button"
                               variant="gold"
                               disabled={busy}
                               onClick={() => void createPool(proposal)}
                             >
-                              Create approved pool
+                              Create pool
                             </Button>
                           </div>
                         )}

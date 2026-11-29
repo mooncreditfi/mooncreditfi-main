@@ -2226,14 +2226,14 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  padding: 20px 0;
+  padding: 16px 0;
 }
 .opportunity-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
-  padding: 20px;
+  padding: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--card);
@@ -2262,7 +2262,8 @@
   color: var(--success);
 }
 .opportunity-card h3 {
-  font-size: 17px;
+  margin: 0;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 .opportunity-address,
@@ -2272,22 +2273,46 @@
   font-size: 11px;
   line-height: 1.7;
 }
+.opportunity-address {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.opportunity-funding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.opportunity-funding > div > span,
+.opportunity-funding-target > span {
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
 .opportunity-funding strong {
   display: block;
-  margin-top: 5px;
+  margin: 1px 0 0;
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: 20px;
+  line-height: 1.2;
 }
 .opportunity-funding small {
   font-family: var(--font-sans);
   font-size: 11px;
   color: var(--muted-foreground);
 }
+.opportunity-funding-target {
+  text-align: right;
+}
+.opportunity-funding-target strong {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+}
 .opportunity-progress-label {
-  font-size: 11px;
+  font-size: 10px;
 }
 .opportunity-progress {
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
   overflow: hidden;
   background: var(--secondary);
@@ -2300,6 +2325,52 @@
 }
 .opportunity-card-foot {
   flex-wrap: wrap;
+  font-size: 10px;
+}
+.opportunity-card-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.opportunity-card-terms span {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.opportunity-card-terms strong {
+  color: var(--foreground);
+}
+.opportunity-contribution {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.opportunity-contribution-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 8px;
+}
+.opportunity-contribution-controls input {
+  height: 36px;
+  min-width: 0;
+  font-size: 13px;
+}
+.opportunity-contribution-controls .button {
+  min-height: 36px;
+  padding-inline: 10px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.opportunity-contribution-controls .wallet-action-hint {
+  grid-column: 1 / -1;
+  font-size: 11px;
 }
 .opportunity-disclosure {
   margin-top: auto;
@@ -2679,10 +2750,10 @@
 }
 
 .pool-overview {
-  margin: 30px 0 32px;
-  padding: clamp(20px, 3vw, 32px);
+  margin: 22px 0 26px;
+  padding: clamp(16px, 2.4vw, 24px);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 14px;
   background:
     radial-gradient(
       ellipse at 100% 0%,
@@ -2697,15 +2768,15 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 .pool-overview-heading .eyebrow {
-  margin-bottom: 8px;
+  margin-bottom: 5px;
 }
 .pool-overview-heading h2 {
-  font-size: clamp(20px, 2.4vw, 26px);
+  font-size: clamp(18px, 2vw, 22px);
   font-weight: 700;
-  margin-bottom: 7px;
+  margin-bottom: 4px;
 }
 .pool-overview-heading > div > p:last-child {
   color: var(--muted-foreground);
@@ -2715,7 +2786,7 @@
 .pool-network-chip {
   border: 1px solid color-mix(in oklch, var(--success) 40%, var(--border));
   border-radius: 999px;
-  padding: 8px 12px;
+  padding: 6px 10px;
   color: var(--success);
   background: color-mix(in oklch, var(--success) 7%, transparent);
   font-size: 10px;
@@ -2724,14 +2795,14 @@
 .pool-summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 .pool-summary-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: 8px;
-  padding: 16px 18px;
+  gap: 5px;
+  padding: 12px 14px;
   border: 1px solid color-mix(in oklch, var(--border) 85%, transparent);
   border-radius: 12px;
   background: color-mix(in oklch, var(--background) 52%, transparent);
@@ -2744,7 +2815,7 @@
 .pool-summary-card > strong {
   overflow-wrap: anywhere;
   font-family: var(--font-display);
-  font-size: clamp(21px, 2.8vw, 30px);
+  font-size: clamp(19px, 2.3vw, 25px);
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
@@ -2753,7 +2824,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
-  padding-top: 18px;
+  padding-top: 12px;
   color: var(--muted-foreground);
   font-size: 10px;
 }
@@ -2851,9 +2922,9 @@
 }
 @media (max-width: 767px) {
   .pool-overview {
-    margin-top: 20px;
-    padding: 18px;
-    border-radius: 14px;
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 12px;
   }
   .pool-overview-heading {
     align-items: flex-start;
@@ -2868,8 +2939,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 5px 12px;
-    padding: 14px;
+    gap: 3px 10px;
+    padding: 10px 12px;
   }
   .pool-summary-card > strong {
     grid-column: 2;
@@ -3249,12 +3320,12 @@
 .proposal-form,
 .proposal-list-panel {
   min-width: 0;
-  border-radius: 16px;
-  padding: clamp(18px, 2.2vw, 26px);
+  border-radius: 12px;
+  padding: clamp(16px, 1.8vw, 22px);
 }
 .proposal-form {
   display: grid;
-  gap: 18px;
+  gap: 14px;
 }
 .proposal-card-heading {
   display: flex;
@@ -3367,7 +3438,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 16px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
 .proposal-list-heading .proposal-eyebrow {
@@ -3375,11 +3446,11 @@
 }
 .proposal-list-empty {
   display: flex;
-  min-height: 270px;
+  min-height: 220px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 26px 16px;
+  padding: 20px 14px;
   text-align: center;
 }
 .proposal-list-empty-icon {
@@ -3390,16 +3461,16 @@
 }
 .proposal-list {
   display: grid;
-  gap: 12px;
-  padding-top: 16px;
+  gap: 8px;
+  padding-top: 12px;
 }
 .proposal-record {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
-  padding: 16px;
+  padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: color-mix(in oklch, var(--background) 48%, var(--card));
 }
 .proposal-record-heading {
@@ -3415,8 +3486,8 @@
   letter-spacing: 0.08em;
 }
 .proposal-record-heading h4 {
-  margin: 5px 0 0;
-  font-size: 0.86rem;
+  margin: 3px 0 0;
+  font-size: 0.82rem;
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -3450,20 +3521,20 @@
 }
 .proposal-record-metrics {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 .proposal-record-metrics > div {
   display: grid;
-  gap: 5px;
+  gap: 3px;
   min-width: 0;
 }
 .proposal-record-metrics span {
   color: var(--muted-foreground);
-  font-size: 0.66rem;
+  font-size: 0.61rem;
 }
 .proposal-record-metrics strong {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -3488,9 +3559,11 @@
   line-height: 1.6;
 }
 .proposal-next-step {
-  display: grid;
-  gap: 10px;
-  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
 }
 .proposal-next-step p {
@@ -3500,14 +3573,16 @@
   line-height: 1.5;
 }
 .proposal-next-step button {
-  width: 100%;
+  flex: 0 0 auto;
+  padding-inline: 10px;
+  font-size: 0.72rem;
 }
 .proposal-pool-created {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
-  padding-top: 12px;
+  gap: 6px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
   color: var(--success);
   font-size: 0.72rem;
@@ -3547,10 +3622,16 @@
     align-items: flex-start;
     flex-direction: column;
   }
-  .proposal-record-heading {
-    flex-direction: column;
-  }
   .proposal-pool-created a {
     margin-left: 0;
+  }
+}
+@media (max-width: 420px) {
+  .proposal-next-step {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .proposal-next-step button {
+    width: 100%;
   }
 }

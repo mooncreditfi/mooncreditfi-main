@@ -142,7 +142,7 @@ export function Workspace({ children }: { children: ReactNode }) {
             </Link>
             <Link to="/pools" className={location.pathname === "/pools" ? "selected" : ""}>
               <Handshake />
-              Pools
+              Pool activity
             </Link>
             {AuthorityAdminLink && <AuthorityAdminLink />}
           </div>
@@ -525,7 +525,7 @@ export function DashboardContent({
                 </div>
                 <div>
                   <h3>Opportunities</h3>
-                  <p>Business profiles and terms.</p>
+                  <p>Review live funding terms and contribute.</p>
                 </div>
                 <ArrowUpRight />
               </Link>
@@ -534,8 +534,8 @@ export function DashboardContent({
                   <Handshake />
                 </div>
                 <div>
-                  <h3>Pools</h3>
-                  <p>Profit sharing and risk.</p>
+                  <h3>Pool activity</h3>
+                  <p>Your positions and on-chain funding totals.</p>
                 </div>
                 <ArrowUpRight />
               </Link>
